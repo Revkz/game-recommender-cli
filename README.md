@@ -28,12 +28,16 @@ game-recommender/
 2. Склонируйте репозиторий или скачайте файлы проекта:
    ```bash
    git clone https://github.com
-   cd game-recommender
+   cd game-recommender-cli
    ```
 3. Запустите приложение (сторонние библиотеки не требуются, используются только встроенные модули Python):
    ```bash
    python main.py
    ```
+4. Для запуска модульных тестов выполните:
+   ```bash
+   python -m unittest discover -s tests -v
+   ```
 
 ## 🛠 Технологии
-- **Python 3** (стандартная библиотека: `json`, `os`, работа с множествами `set` и сортировка по ключам).
+- **Python 3** (стандартная библиотека: `json`, `sqlite3` `unittest` `os`, работа с множествами `set` и сортировка по ключам).
