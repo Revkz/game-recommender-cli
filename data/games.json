@@ -1,0 +1,96 @@
+[
+    {
+        "title": "Cyberpunk 2077",
+        "tags": [
+            "RPG",
+            "Action",
+            "Open World",
+            "Sci-Fi",
+            "Story"
+        ],
+        "rating": 8.5
+    },
+    {
+        "title": "The Witcher 3: Wild Hunt",
+        "tags": [
+            "RPG",
+            "Action",
+            "Open World",
+            "Fantasy",
+            "Story"
+        ],
+        "rating": 9.3
+    },
+    {
+        "title": "Counter-Strike 2",
+        "tags": [
+            "Shooter",
+            "Multiplayer",
+            "Competitive",
+            "Tactical"
+        ],
+        "rating": 8.3
+    },
+    {
+        "title": "Red Dead Redemption 2",
+        "tags": [
+            "Open World",
+            "Action",
+            "Story",
+            "Western",
+            "Realism"
+        ],
+        "rating": 9.7
+    },
+    {
+        "title": "GTA V",
+        "tags": [
+            "Open World",
+            "Action",
+            "Multiplayer",
+            "Crime",
+            "Cars"
+        ],
+        "rating": 9.0
+    },
+    {
+        "title": "Portal 2",
+        "tags": [
+            "Puzzle",
+            "Sci-fi",
+            "Story",
+            "Co-op",
+            "Action"
+        ],
+        "rating": 9.4
+    },
+    {
+        "title": "Elden Ring",
+        "tags": [
+            "RPG",
+            "Open World",
+            "Fantasy",
+            "Hardcore",
+            "Action"
+        ],
+        "rating": 9.3
+    },
+    {
+        "title": "Stardew Valley",
+        "tags": [
+            "Simulation",
+            "Indie",
+            "Open World",
+            "Relaxing",
+            "Farm"
+        ],
+        "rating": 9.1
+    },
+    {
+        "title": "VALORANT",
+        "tags": [
+            "Action"
+        ],
+        "rating": 9.0
+    }
+]
