@@ -37,7 +37,7 @@ game-recommender-cli/
    git clone https://github.com
    cd game-recommender-cli
    
-3. Установите зависимости:
+4. Установите зависимости:
   
    pip install -r requirements.txt
    
