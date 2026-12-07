@@ -1,4 +1,5 @@
-# 🎮 Game Recommender CLI & REST API ! [Game Recommender Banner] (images/banner.png)
+# 🎮 Game Recommender CLI & REST API 
+![Game Recommender Banner](images/banner.png)
 
 Приложение на Python для персонального подбора видеоигр по жанрам с использованием коэффициента сходства Жаккара. Поддерживает два режима работы: интерактивное консольное меню (CLI) и веб-сервис (REST API на FastAPI) с интерактивной документацией Swagger UI.
 
