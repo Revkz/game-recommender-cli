@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Recommender - Подбор видеоигр</title>
+    <title>Game Recommender — Подбор видеоигр</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
         .container { max-width: 850px; margin: 0 auto; }
-        h1 { text-align: center; color: #94a3b8; margin-bottom: 25px; }
+        h1 { text-align: center; color: #38bdf8; margin-bottom: 5px; }
         .subtitle { text-align: center; color: #94a3b8; margin-bottom: 25px; }
-        .stats-bar { display: flex; justify-content: center; gap: 20px; background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 25px; font-weight: bolt; }
+        .stats-bar { display: flex; justify-content: center; gap: 20px; background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 25px; font-weight: bold; }
         .card { background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
         .tag-btn { background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: 0.2s; }
@@ -82,7 +82,10 @@
         const dislikes = Object.keys(tagStates).filter(t => tagStates[t] === 'dislike');
         const min_rating = parseFloat(document.getElementById('minRating').value);
 
-        if (likes.length === 0) { alert('Выберите хотя бы один любимый жанр!'); return; }
+        if (likes.length === 0) {
+            document.getElementById('results').innerHTML = '<div class="card" style="color:#f87171;">Выберите хотя бы один любимый жанр!</div>';
+            return;
+        }
 
         const res = await fetch('/recommendations', {
             method: 'POST',
@@ -95,23 +98,29 @@
             box.innerHTML = '<div class="card">Подходящих игр не найдено. Попробуйте снизить минимальный рейтинг.</div>';
             return;
         }
-       box.innerHTML = '<div class="card"><h3>🏆 Подходящие игры:</h3>' + data.recommendations.map(([title, score, rating]) => `
-    <div class="game-item">
-        <div> 
-            <b>${title}</b><br>
-            <small style="color:#38bdf8">Совпадение по жанрам: ${score}%</small>
-        </div>
-        <span class="badge">⭐ ${rating}</span>
-    </div>
-`).join('') + '</div>';
-
+        box.innerHTML = '<div class="card"><h3>🏆 Подходящие игры:</h3>' + data.recommendations.map(([title, score, rating]) => `
+            <div class="game-item">
+                <div>
+                    <b>${title}</b><br>
+                    <small style="color:#38bdf8">Совпадение по жанрам: ${score}%</small>
+                </div>
+                <span class="badge">⭐ ${rating}</span>
+            </div>
+        `).join('') + '</div>';
     }
 
     async function addGame() {
         const title = document.getElementById('newTitle').value.trim();
         const tags = document.getElementById('newTags').value.split(',').map(s => s.trim()).filter(Boolean);
         const rating = parseFloat(document.getElementById('newRating').value);
-        if (!title || tags.length === 0 || isNaN(rating)) { alert('Заполните все поля корректно!'); return; }
+        const msgBox = document.getElementById('addMsg');
+
+        if (!title || tags.length === 0 || isNaN(rating)) {
+            msgBox.style.color = '#f87171';
+            msgBox.innerText = 'Заполните все поля корректно!';
+            setTimeout(() => { msgBox.innerText = ''; }, 3000);
+            return;
+        }
 
         const res = await fetch('/games', {
             method: 'POST',
@@ -119,30 +128,19 @@
             body: JSON.stringify({ title, tags, rating })
         });
         const data = await res.json();
-        const msgBox = document.getElementById('addMsg');
         msgBox.style.color = res.ok ? '#22c55e' : '#f87171';
         msgBox.innerText = data.message || data.detail;
-        setTimeout(() => {msgBox.innerText = '';}, 3000);
+        setTimeout(() => { msgBox.innerText = ''; }, 3000);
+
         if (res.ok) {
-            document.getElementById('newTitle').value = '' ;
-            document.getElementById('newTags').value = '' ;
-            document.getElementById('newRating').value = '' ;
-            init();            
+            document.getElementById('newTitle').value = '';
+            document.getElementById('newTags').value = '';
+            document.getElementById('newRating').value = '';
+            init();
         }
     }
 
     init();
-    btn.onclick = () => {
-        if (!tagStates[tag]) {tagStates[tag] = 'like'; btn.className = 'tag-btn like'; }
-        else if (tagStates[tag] === 'like') { tagStates[tag] = 'dislike' ; btn.className = 'tag-btn dislike'; }
-        else { delete tagStates[tag]; btn.className = 'tag-btn'; }
-
-        if (Object.values(tagStates).includes('like')) {
-            getRecommendations();
-        } else {
-            document.getElementById('results').innerHTML = '';
-        }
-    };
 </script>
 </body>
 </html>
