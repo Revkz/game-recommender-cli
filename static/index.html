@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Recommender - Подбор видеоигр</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        .container { max-width: 850px; margin: 0 auto; }
+        h1 { text-align: center; color: #94a3b8; margin-bottom: 25px; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 25px; }
+        .stats-bar { display: flex; justify-content: center; gap: 20px; background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 25px; font-weight: bolt; }
+        .card { background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+        .tag-btn { background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: 0.2s; }
+        .tag-btn.like { background: #0284c7; border-color: #38bdf8; color: white; }
+        .tag-btn.dislike { background: #dc2626; border-color: #f87171; color: white; }
+        .btn-primary { background: #38bdf8; color: #0f172a; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
+        .btn-primary:hover { background: #0ea5e9; }
+        .game-item { background: #0f172a; border: 1px solid #334155; padding: 15px; border-radius: 10px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .badge { background: #22c55e; color: #052e16; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+        input { background: #0f172a; border: 1px solid #475569; color: white; padding: 8px 12px; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎮 Game Recommender</h1>
+    <p class="subtitle">Умный подбор видеоигр на основе коэффициента сходства Жаккара</p>
+
+    <div class="stats-bar" id="stats">Загрузка статистики...</div>
+
+    <div class="card">
+        <h3>1. Выберите любимые жанры (синий клик) или исключения (повторный клик — красный):</h3>
+        <div class="tags-grid" id="tagsContainer"></div>
+
+        <label>Минимальный рейтинг: <b id="ratingVal">7.0</b></label><br>
+        <input type="range" id="minRating" min="0" max="10" step="0.5" value="7.0" style="width: 100%; margin: 10px 0 20px;"
+               oninput="document.getElementById('ratingVal').innerText = this.value">
+
+        <button class="btn-primary" onclick="getRecommendations()">🔍 Подобрать игры</button>
+    </div>
+
+    <div id="results"></div>
+
+    <div class="card">
+        <h3>➕ Добавить игру в общую базу</h3>
+        <input type="text" id="newTitle" placeholder="Название (например, Portal 2)">
+        <input type="text" id="newTags" placeholder="Жанры через запятую (Puzzle, Sci-Fi)">
+        <input type="number" id="newRating" placeholder="Рейтинг (0-10)" step="0.1" min="0" max="10">
+        <button class="tag-btn like" onclick="addGame()">Добавить</button>
+        <div id="addMsg" style="margin-top: 10px; font-weight: bold;"></div>
+    </div>
+</div>
+
+<script>
+    const tagStates = {};
+
+    async function init() {
+        const statsRes = await fetch('/stats');
+        const stats = await statsRes.json();
+        document.getElementById('stats').innerText = `🎲 Игр в базе: ${stats.total_game}   |   ⭐ Средний рейтинг: ${stats.average_rating}`;
+
+        const gamesRes = await fetch('/games');
+        const data = await gamesRes.json();
+        const container = document.getElementById('tagsContainer');
+        container.innerHTML = '';
+        data.available_tags.forEach(tag => {
+            const btn = document.createElement('button');
+            btn.className = 'tag-btn';
+            btn.innerText = tag;
+            btn.onclick = () => {
+                if (!tagStates[tag]) { tagStates[tag] = 'like'; btn.className = 'tag-btn like'; }
+                else if (tagStates[tag] === 'like') { tagStates[tag] = 'dislike'; btn.className = 'tag-btn dislike'; }
+                else { delete tagStates[tag]; btn.className = 'tag-btn'; }
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    async function getRecommendations() {
+        const likes = Object.keys(tagStates).filter(t => tagStates[t] === 'like');
+        const dislikes = Object.keys(tagStates).filter(t => tagStates[t] === 'dislike');
+        const min_rating = parseFloat(document.getElementById('minRating').value);
+
+        if (likes.length === 0) { alert('Выберите хотя бы один любимый жанр!'); return; }
+
+        const res = await fetch('/recommendations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ likes, dislikes, min_rating })
+        });
+        const data = await res.json();
+        const box = document.getElementById('results');
+        if (data.count === 0) {
+            box.innerHTML = '<div class="card">Подходящих игр не найдено. Попробуйте снизить минимальный рейтинг.</div>';
+            return;
+        }
+       box.innerHTML = '<div class="card"><h3>🏆 Подходящие игры:</h3>' + data.recommendations.map(([title, score, rating]) => `
+    <div class="game-item">
+        <div> 
+            <b>${title}</b><br>
+            <small style="color:#38bdf8">Совпадение по жанрам: ${score}%</small>
+        </div>
+        <span class="badge">⭐ ${rating}</span>
+    </div>
+`).join('') + '</div>';
+
+    }
+
+    async function addGame() {
+        const title = document.getElementById('newTitle').value.trim();
+        const tags = document.getElementById('newTags').value.split(',').map(s => s.trim()).filter(Boolean);
+        const rating = parseFloat(document.getElementById('newRating').value);
+        if (!title || tags.length === 0 || isNaN(rating)) { alert('Заполните все поля корректно!'); return; }
+
+        const res = await fetch('/games', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, tags, rating })
+        });
+        const data = await res.json();
+        const msgBox = document.getElementById('addMsg');
+        msgBox.style.color = res.ok ? '#22c55e' : '#f87171';
+        msgBox.innerText = data.message || data.detail;
+        setTimeout(() => {msgBox.innerText = '';}, 3000);
+        if (res.ok) {
+            document.getElementById('newTitle').value = '' ;
+            document.getElementById('newTags').value = '' ;
+            document.getElementById('newRating').value = '' ;
+            init();            
+        }
+    }
+
+    init();
+    btn.onclick = () => {
+        if (!tagStates[tag]) {tagStates[tag] = 'like'; btn.className = 'tag-btn like'; }
+        else if (tagStates[tag] === 'like') { tagStates[tag] = 'dislike' ; btn.className = 'tag-btn dislike'; }
+        else { delete tagStates[tag]; btn.className = 'tag-btn'; }
+
+        if (Object.values(tagStates).includes('like')) {
+            getRecommendations();
+        } else {
+            document.getElementById('results').innerHTML = '';
+        }
+    };
+</script>
+</body>
+</html>

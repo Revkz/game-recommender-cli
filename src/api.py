@@ -1,4 +1,6 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pathlib import Path
 from pydantic import BaseModel, Field
 from src.storage import load_games, save_games, get_stats, delete_game
 from src.engine import find_recommendations, get_all_tags
@@ -14,10 +16,11 @@ class RecommendRequest(BaseModel):
     min_rating: float = Field(default =0.0, ge=0.0, le=10.0)
 
 app = FastAPI(title="Game Recommender API")
+INDEX_FILE = Path(__file__).resolve().parent.parent / "static" / "index.html"
 
 @app.get("/")
 def root():
-    return{"status": "ok", "message": "Game Recommender API is running"}
+    return FileResponse(INDEX_FILE)
 
 @app.get("/stats")
 def read_stats():
@@ -32,7 +35,9 @@ def list_games():
 @app.post("/recommendations")
 def recommend_games(req: RecommendRequest):
     db = load_games()
-    results = find_recommendations(db, req.likes, req.dislikes, req.min_rating)
+    likes_set = {tag.lower() for tag in req.likes}
+    dislikes_set = {tag.lower() for tag in req.dislikes}
+    results = find_recommendations(db, likes_set, dislikes_set, req.min_rating)
     return {"count": len(results), "recommendations": results}
 
 @app.post("/games", status_code=201)

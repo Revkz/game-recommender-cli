@@ -9,7 +9,6 @@ class TestGameAPI(unittest.TestCase):
     def test_root(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "ok")
 
     def test_stats(self):
         response = self.client.get("/stats")
