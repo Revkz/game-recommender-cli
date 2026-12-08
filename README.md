@@ -55,5 +55,8 @@ python -m unittest discover -s tests -v
 * FastAPI & Uvicorn (асинхронный веб-фреймворк, REST API, Swagger UI)
 * Pydantic (валидация входящих JSON-данных)
 * SQLite (локальная реляционная БД, режим WAL, агрегации COUNT/AVG)
+🌐 Живое демо (веб-интерфейс): https://game-recommender-cli.onrender.com/ 
+📄 Интерактивная документация API (Swagger): https://onrender.com  
+*(Примечание: сервис размещён на бесплатном тарифе Render — при первом открытии после простоя загрузка занимает ~30–40 секунд).*
 
 GitHub https://github.com/Revkz/game-recommender-cli.git
